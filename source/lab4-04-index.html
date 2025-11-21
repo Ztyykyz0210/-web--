@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>经典外国文学数字展销平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", "PingFang SC", sans-serif;
+        }
+        body {
+            background-color: #f8f5f2;
+            color: #333;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        a {
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.3s ease;
+        }
+        ul {
+            list-style: none;
+        }
+        img {
+            max-width: 100%;
+            vertical-align: middle;
+            border-radius: 4px;
+        }
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .fixed-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(135deg, #8a2323, #c33);
+            color: #fff;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.2);
+            z-index: 999;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 40px;
+            height: 60px;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        .main-nav ul {
+            display: flex;
+        }
+        .main-nav li {
+            margin: 0 18px;
+        }
+        .main-nav a {
+            font-size: 16px;
+            position: relative;
+            padding-bottom: 5px;
+        }
+        .main-nav a:hover {
+            color: #ffe0e0;
+        }
+        .main-nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #ffe0e0;
+            transition: width 0.3s ease;
+        }
+        .main-nav a:hover::after {
+            width: 100%;
+        }
+
+        .dropdown {
+            position: relative;
+        }
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: #fff;
+            color: #333;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+            padding: 15px 0;
+            display: none;
+            min-width: 150px;
+            border-radius: 0 0 4px 4px;
+            z-index: 1000;
+        }
+        .dropdown:hover .dropdown-menu {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .dropdown-menu li {
+            margin: 0;
+            padding: 8px 20px;
+        }
+        .dropdown-menu a {
+            display: block;
+            font-size: 14px;
+        }
+        .dropdown-menu a:hover {
+            background: #f5f5f5;
+            color: #c33;
+            padding-left: 25px;
+        }
+
+        .cart, .back-top {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            background: #fff;
+            color: #c33;
+            border-radius: 50%;
+            margin-left: 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        .cart:hover, .back-top:hover {
+            background: #ffe0e0;
+            transform: scale(1.05);
+        }
+        .back-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: none;
+            z-index: 998;
+        }
+        .banner {
+            position: relative;
+            margin-top: 60px;
+            height: 400px;
+            overflow: hidden;
+        }
+        .banner img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .banner-mask {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent);
+            color: #fff;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+        .banner-mask h2 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        .banner-mask p {
+            font-size: 18px;
+            max-width: 600px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+        .container {
+            display: flex;
+            width: 1200px;
+            margin: 30px auto;
+            gap: 25px;
+            padding: 0 20px;
+        }
+        .sidebar {
+            width: 240px;
+            padding: 25px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            position: relative;
+        }
+        .sidebar h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #c33;
+            color: #8a2323;
+        }
+        .category li {
+            margin-bottom: 12px;
+        }
+        .category a {
+            display: block;
+            padding: 10px;
+            border-radius: 4px;
+            background: #f5f5f5;
+        }
+        .category a:hover {
+            background: #c33;
+            color: #fff;
+            transform: translateX(8px);
+        }
+        .category span {
+            float: right;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .content {
+            flex: 1;
+            padding: 25px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        .content h2 {
+            font-size: 22px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            color: #8a2323;
+        }
+        .book-list {
+            display: flex;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+            gap: 2%;
+        }
+        .book-item {
+            width: 32%;
+            margin-bottom: 25px;
+            border: 1px solid #eee;
+            padding: 15px;
+            border-radius: 8px;
+            transition: all 0.4s ease;
+            background: #fff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+        .book-item:hover {
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+            transform: translateY(-8px);
+        }
+        .book-info {
+            padding: 15px 0;
+        }
+        .book-info h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+            color: #8a2323;
+        }
+        .book-info p {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 12px;
+        }
+        .book-info span {
+            color: #c33;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .book-info button {
+            background: linear-gradient(135deg, #c33, #8a2323);
+            color: #fff;
+            width: 100%;
+        }
+        .book-info button:hover {
+            background: linear-gradient(135deg, #a33, #7a1f1f);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .new-books {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .new-books th, .new-books td {
+            border: 1px solid #eee;
+            padding: 12px;
+            text-align: center;
+        }
+        .new-books th {
+            background: #f5f5f5;
+            color: #8a2323;
+            font-weight: 600;
+        }
+        .new-books button {
+            background: linear-gradient(135deg, #c33, #8a2323);
+            color: #fff;
+        }
+        .new-books button:hover {
+            background: linear-gradient(135deg, #a33, #7a1f1f);
+            transform: translateY(-2px);
+        }
+
+        .promotion {
+            width: 240px;
+            padding: 25px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        .promotion h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #c33;
+            color: #8a2323;
+        }
+        .promo-item {
+            margin-bottom: 25px;
+            text-align: center;
+            background: #f9f6f3;
+            padding: 15px;
+            border-radius: 6px;
+        }
+        .promo-item p {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            color: #c33;
+        }
+        .promo-item img {
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+        }
+        footer {
+            background: #333;
+            color: #fff;
+            text-align: center;
+            padding: 30px;
+            margin-top: 40px;
+        }
+        footer p {
+            opacity: 0.8;
+        }
+        @media (max-width: 1200px) {
+            .container {
+                width: 90%;
+            }
+            .book-item {
+                width: 49%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="fixed-nav">
+        <div class="logo">经典外国文学</div>
+        <nav class="main-nav">
+            <ul>
+                <li class="dropdown">
+                    <a href="#">分类导航</a>
+                    <ul class="dropdown-menu">
+                        <li><a href="#">爱情小说</a></li>
+                        <li><a href="#">科幻文学</a></li>
+                        <li><a href="#">魔幻小说</a></li>
+                        <li><a href="#">经典戏剧</a></li>
+                    </ul>
+                </li>
+                <li><a href="#">热门推荐</a></li>
+                <li><a href="#">新书上市</a></li>
+                <li><a href="#">促销活动</a></li>
+            </ul>
+        </nav>
+        <a href="#" class="cart">🛒</a>
+        <a href="#" class="back-top">↑</a>
+    </header>
+    <section class="banner">
+        <img src="images\城堡景观.jpg" alt="经典外国文学展销">
+        <div class="banner-mask">
+            <h2>经典外国文学数字展销平台</h2>
+            <p>精选全球文学名著，带你领略文字的不朽魅力</p>
+        </div>
+    </section>
+    <main class="container">
+        <aside class="sidebar">
+            <h2>图书分类</h2>
+            <ul class="category">
+                <li><a href="#">爱情小说 <span>《傲慢与偏见》</span></a></li>
+                <li><a href="#">科幻文学 <span>《弗兰肯斯坦》</span></a></li>
+                <li><a href="#">魔幻小说 <span>《哈利·波特》</span></a></li>
+                <li><a href="#">经典戏剧 <span>《哈姆雷特》</span></a></li>
+            </ul>
+        </aside>
+        <section class="content">
+            <h2>热门推荐</h2>
+            <div class="book-list">
+                <div class="book-item">
+                    <img src="images\傲慢与偏见.jpeg" alt="傲慢与偏见">
+                    <div class="book-info">
+                        <h3>傲慢与偏见</h3>
+                        <p>作者：简·奥斯丁</p>
+                        <p>价格：<span>59.00</span>元</p>
+                        <button>加入购物车</button>
+                    </div>
+                </div>
+                <div class="book-item">
+                    <img src="images\弗兰肯斯坦.jpeg" alt="弗兰肯斯坦">
+                    <div class="book-info">
+                        <h3>弗兰肯斯坦</h3>
+                        <p>作者：玛丽·雪莱</p>
+                        <p>价格：<span>45.00</span>元</p>
+                        <button>加入购物车</button>
+                    </div>
+                </div>
+                <div class="book-item">
+                    <img src="images\哈利波特.jpg" alt="哈利·波特">
+                    <div class="book-info">
+                        <h3>哈利·波特（全七册）</h3>
+                        <p>作者：J.K.罗琳</p>
+                        <p>价格：<span>399.00</span>元</p>
+                        <button>加入购物车</button>
+                    </div>
+                </div>
+            </div>
+
+            <h2>新书上市</h2>
+            <table class="new-books">
+                <tr>
+                    <<th>书名</</th>
+                    <<th>作者</</th>
+                    <<th>价格</</th>
+                    <<th>操作</</th>
+                </tr>
+                <tr>
+                    <td>哈姆雷特</td>
+                    <td>莎士比亚</td>
+                    <td>38.00元</td>
+                    <td><button>立即购买</button></td>
+                </tr>
+                <tr>
+                    <td>百年孤独</td>
+                    <td>加西亚·马尔克斯</td>
+                    <td>42.00元</td>
+                    <td><button>立即购买</button></td>
+                </tr>
+            </table>
+        </section>
+        <aside class="promotion">
+            <h2>促销活动</h2>
+            <div class="promo-item">
+                <p>满100减20，满200减50</p>
+                <img src="images\哈姆雷特.jpg" alt="哈姆雷特促销">
+            </div>
+            <div class="promo-item">
+                <p>经典文学套装限时5折</p>
+                <img src="images\傲慢与偏见.jpeg" alt="傲慢与偏见套装">
+            </div>
+        </aside>
+    </main>
+    <footer>
+        <p>经典外国文学数字展销平台 &copy; 2025</p>
+    </footer>
+
+    <script>
+        window.addEventListener('scroll', function() {
+            const backTop = document.querySelector('.back-top');
+            if (window.scrollY > 300) {
+                backTop.style.display = 'flex';
+            } else {
+                backTop.style.display = 'none';
+            }
+        });
+
+        document.querySelector('.back-top').addEventListener('click', function(e) {
+            e.preventDefault();
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+        const bookItems = document.querySelectorAll('.book-item');
+        bookItems.forEach(item => {
+            item.addEventListener('mouseenter', function() {
+                this.querySelector('img').style.transform = 'scale(1.03)';
+                this.querySelector('img').style.transition = 'transform 0.5s ease';
+            });
+            item.addEventListener('mouseleave', function() {
+                this.querySelector('img').style.transform = 'scale(1)';
+            });
+        });
+
+        const bannerImg = document.querySelector('.banner img');
+        let currentIndex = 0;
+        setInterval(() => {
+            currentIndex = (currentIndex + 1) % imgs.length;
+            bannerImg.src = imgs[currentIndex];
+        }, 5000);
+    </script>
+</body>
+</html>
