@@ -85,10 +85,7 @@
                 </ul>
             </div>
         </aside>
-
-        <!-- 中部核心区域：轮播图 + 内容（完全占据中部） -->
         <div class="middle-area">
-            <!-- 图书轮播图（完全占据中部宽度） -->
             <div class="book-carousel">
                 <div class="book-carousel-wrapper">
                     <div class="book-carousel-item">
@@ -206,8 +203,6 @@
                 <button class="subscribe-btn" id="subscribeBtn">图书推荐订阅</button>
             </section>
         </div>
-
-        <!-- 右侧促销栏 -->
         <aside class="promotion">
             <h2>促销活动</h2>
             <div class="promo-item">
@@ -230,8 +225,6 @@
             </div>
         </aside>
     </main>
-
-    <!-- 订阅模态框 -->
     <div class="modal" id="subscribeModal">
         <div class="modal-content">
             <div class="close-btn" id="closeSubscribeModal">&times;</div>
@@ -295,8 +288,6 @@
             </form>
         </div>
     </div>
-
-    <!-- 登录模态框 -->
     <div class="login-modal" id="loginModal">
         <div class="login-form">
             <div class="login-header">
@@ -330,7 +321,6 @@
 
     <script>
         let cart = JSON.parse(localStorage.getItem('cart')) || [];
-         // DOM元素
          const addToCartButtons = document.querySelectorAll('.add-to-cart');
          const cartItemsContainer = document.getElementById('cartItems');
          const cartBadge = document.getElementById('cartBadge');
@@ -339,13 +329,10 @@
          const cartDropdown = document.getElementById('cartDropdown');
          const closeCart = document.getElementById('closeCart');
          const clearCartBtn = document.getElementById('clearCart');
-         // 初始化购物车显示
          updateCartUI();
-         // 1. 为所有加入购物车按钮添加点击事件
          addToCartButtons.forEach(button => {
              button.addEventListener('click', function(e) {
                  e.preventDefault();
-                 // 获取商品信息（从data属性）
                  const product = {
                      id: this.dataset.id,
                      name: this.dataset.name,
@@ -353,39 +340,30 @@
                      img: this.dataset.img,
                      quantity: 1
                  };
-                 // 添加到购物车
+                 
                  addToCart(product);
-                 // 提示成功
+                
                  alert(`"${product.name}" 已加入购物车！`);
              });
          });
-         // 2. 添加商品到购物车逻辑
          function addToCart(product) {
-             // 检查商品是否已在购物车
              const existingItemIndex = cart.findIndex(item => item.id === product.id);
              if (existingItemIndex > -1) {
-                 // 已存在，增加数量
                  cart[existingItemIndex].quantity += 1;
              } else {
-                 // 不存在，添加新商品
                  cart.push(product);
              }
-             // 保存到本地存储
              localStorage.setItem('cart', JSON.stringify(cart));
-             // 更新UI
              updateCartUI();
          }
-         // 3. 更新购物车UI
-         function updateCartUI() {
-             // 清空容器
-             cartItemsContainer.innerHTML = '';
+        
+         function updateCartUI() { 
+        cartItemsContainer.innerHTML = '';
              let total = 0;
              let itemCount = 0;
              if (cart.length === 0) {
-                 // 购物车为空
                  cartItemsContainer.innerHTML = '<div class="empty-cart">购物车为空</div>';
              } else {
-                 // 渲染购物车商品
                  cart.forEach(item => {
                      const itemTotal = item.price * item.quantity;
                      total += itemTotal;
@@ -406,7 +384,6 @@
                      `;
                      cartItemsContainer.appendChild(cartItemElement);
                  });
-                 // 为数量按钮添加事件
                  document.querySelectorAll('.quantity-btn').forEach(btn => {
                      btn.addEventListener('click', function() {
                          const productId = this.dataset.id;
@@ -415,11 +392,9 @@
                      });
                  });
              }
-             // 更新合计和角标
              cartTotal.textContent = `¥${total.toFixed(2)}`;
              cartBadge.textContent = itemCount;
          }
-         // 4. 更新商品数量
          function updateQuantity(productId, action) {
              const itemIndex = cart.findIndex(item => item.id === productId);
              if (itemIndex > -1) {
@@ -427,17 +402,14 @@
                      cart[itemIndex].quantity += 1;
                  } else if (action === 'decrease') {
                      cart[itemIndex].quantity -= 1;
-                     // 数量为0时删除商品
                      if (cart[itemIndex].quantity <= 0) {
                          cart.splice(itemIndex, 1);
                      }
                  }
-                 // 保存并更新UI
                  localStorage.setItem('cart', JSON.stringify(cart));
                  updateCartUI();
              }
          }
-         // 5. 购物车显示/隐藏控制
          cartIcon.addEventListener('click', function(e) {
              e.preventDefault();
              cartDropdown.classList.toggle('show');
@@ -445,19 +417,16 @@
          closeCart.addEventListener('click', function() {
              cartDropdown.classList.remove('show');
          });
-         // 点击页面其他地方关闭购物车
          document.addEventListener('click', function(e) {
              if (!cartIcon.contains(e.target) && !cartDropdown.contains(e.target)) {
                  cartDropdown.classList.remove('show');
              }
          });
-         // 6. 清空购物车
          clearCartBtn.addEventListener('click', function() {
              cart = [];
              localStorage.removeItem('cart');
              updateCartUI();
          });
-        // 回到顶部
         window.addEventListener('scroll', () => {
             const backTop = document.querySelector('.back-top');
             backTop.style.display = window.scrollY > 300 ? 'flex' : 'none';
@@ -466,8 +435,6 @@
             e.preventDefault();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         });
-
-        // 图书卡片hover
         document.querySelectorAll('.book-item').forEach(item => {
             item.addEventListener('mouseenter', function() {
                 this.querySelector('img').style.transform = 'scale(1.03)';
@@ -477,8 +444,6 @@
                 this.querySelector('img').style.transform = 'scale(1)';
             });
         });
-
-        // 登录模态框
         const loginBtn = document.getElementById('loginBtn');
         const loginModal = document.getElementById('loginModal');
         const closeModal = document.getElementById('closeModal');
@@ -486,7 +451,6 @@
         closeModal.addEventListener('click', () => loginModal.style.display = 'none');
         loginModal.addEventListener('click', (e) => e.target === loginModal && (loginModal.style.display = 'none'));
 
-        // 订阅模态框
         const subscribeBtn = document.getElementById('subscribeBtn');
         const subscribeModal = document.getElementById('subscribeModal');
         const closeSubscribeModal = document.getElementById('closeSubscribeModal');
@@ -494,7 +458,6 @@
         closeSubscribeModal.addEventListener('click', () => subscribeModal.style.display = 'none');
         subscribeModal.addEventListener('click', (e) => e.target === subscribeModal && (subscribeModal.style.display = 'none'));
 
-        // 轮播图指示器同步
         const dots = document.querySelectorAll('.book-dot');
         const carouselWrapper = document.querySelector('.book-carousel-wrapper');
         carouselWrapper.addEventListener('animationiteration', updateActiveDot);
